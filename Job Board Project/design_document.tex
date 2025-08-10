@@ -1,0 +1,442 @@
+\documentclass[12pt]{article}
+\usepackage{url}
+\usepackage{setspace}               
+\usepackage[superscript]{cite}      
+\usepackage{graphicx}               
+\usepackage[normalem]{ulem}   		
+\graphicspath{ {Figures/} }         
+\usepackage{caption} 
+\usepackage{cite}
+\usepackage{indentfirst} 
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{amsmath}  				
+\textwidth=6.5in                    
+\oddsidemargin=0.0in                
+\usepackage{listings}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{longtable}
+\usepackage[table]{xcolor}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{CSSU Internal Job Board - High-Level Design}
+\rhead{Page \thepage}
+
+\usepackage{listings}
+\lstdefinelanguage{json}{
+  basicstyle=\ttfamily\footnotesize,
+  numbers=left,
+  stepnumber=1,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single,
+  literate=
+   *{0}{{0}}1 {1}{{1}}1 {2}{{2}}1 {3}{{3}}1 {4}{{4}}1
+    {5}{{5}}1 {6}{{6}}1 {7}{{7}}1 {8}{{8}}1 {9}{{9}}1
+    {:}{{:}}1 {,}{{,}}1
+    {\{}{{\{}}1 {\}}{{\}}}1
+    {[}{{[}}1 {]}{{]}}1
+    {true}{{true}}1 {false}{{false}}1 {null}{{null}}1
+}
+
+\usepackage{color}   
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    citecolor=black,
+    linktoc=all, 
+    linkcolor=black,
+}
+
+\hypersetup{
+    colorlinks=true,
+    citecolor=black,
+    linktoc=all, 
+    linkcolor=black,
+    urlcolor=blue,       
+}
+
+% JetBrains Mono font for code!
+\usepackage{fontspec}
+\setmonofont{JetBrains Mono}[
+    Scale=0.9,
+    Ligatures=TeX
+]
+
+\usepackage{xcolor}
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.90, 0.95, 0.95}
+\definecolor{stringcolor}{rgb}{0.8,0.1,0.1}
+\definecolor{keywordcolor}{rgb}{0.0,0.0,1.0}
+\definecolor{numbercolor}{rgb}{0.5,0.5,0.5}
+
+\lstdefinestyle{jsonStyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{keywordcolor},
+    numberstyle=\tiny\color{numbercolor},
+    stringstyle=\color{stringcolor},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2,
+    frame=single,
+    rulecolor=\color{black!30},
+    frameround=tttt
+}
+
+\lstset{style=jsonStyle}
+
+\begin{document}
+
+\begin{titlepage}
+
+\newcommand{\HRule}{\rule{\linewidth}{0.5mm}} 
+
+\center 
+
+\textsc{\LARGE University of Toronto}\\[1.0cm] 
+\textsc{\Large Computer Science Student Union}\\[1.0cm] 
+
+\HRule \\[0.4cm]
+{ \huge \bfseries CSSU Internal Job Board \\ \vspace{0.5cm} Design Document}\\[0.4cm] 
+\HRule \\[1.5cm]
+
+
+\begin{minipage}{0.4\textwidth}
+\begin{flushleft} \large
+\textbf{Author:}\\
+Kiarash Soutodeh
+\end{flushleft}
+\end{minipage}
+~
+\begin{minipage}{0.4\textwidth}
+\begin{flushright} \large
+\textbf{Audience:}\\
+CSSU Execs\\
+CSSU Tech Developers
+\end{flushright}
+\end{minipage}\\[2cm]
+
+{\large 28 July 2025}\\[0.5cm] 
+
+\includegraphics[width=40mm]{cssu_plain.png}
+
+\bigskip
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2cm}|p{2cm}|p{9cm}|}
+\hline
+Date & Version & Release Notes\\
+\hline
+2025-07-28 & 1.2 & Initial Release\\
+\hline 
+\end{tabular}
+\end{table}
+
+\end{titlepage}
+
+\newpage
+\tableofcontents
+
+\newpage
+
+\section{Overview}
+\noindent The \textbf{CSSU Internal Job Board} is a web-based platform that centralizes and curates job and internship opportunities for University of Toronto Computer Science students. This tool can be used on top of general-purpose platforms availbale to UofT students (CLNx, ASIP Job Portal, LinkedIn, etc). The CSSU job board focuses on \textbf{relevant, high-quality, up-to-date postings}, including those from tech communities, GitHub repositories, CSSU partners (e.g. Dayforce) and collaborators. \\
+
+\textbf{Primary goals:}
+\begin{itemize}
+    \item Make it faster and easier for CS students to find quality roles.
+    \item Provide CSSU with a platform to feature partner/sponsor postings.
+    \item Enable future expansion into internal application workflows (e.g., GenCouncil applications).
+\end{itemize}
+
+\section{Success Criteria \& Business Value}
+
+\subsection{Business Value}
+\begin{itemize}
+    \item Directly benefits CSSU members by improving access to competitive roles.
+    \item Increases engagement with CSSU's online platforms.
+    \item Creates a partner-facing value-add (featured postings).
+\end{itemize}
+
+\subsection{Success Metrics}
+\begin{itemize}
+    \item \textbf{Adoption}: $\geq$50\% of CS undergrads visit the board within the first semester.
+    \item \textbf{Engagement}: Average session $>$ 2 min; $\geq$3 job clicks per visit.
+    \item \textbf{Freshness}: $\geq$95\% of jobs updated within 48h of change.
+    \item \textbf{Partner Impact}: $\geq$25\% click-through rate on featured partner postings.
+\end{itemize}
+
+\section{Functional Requirements}
+
+\subsection{P0 (MVP -- Must Have)}
+\begin{itemize}
+    \item CSSU-managed authentication (Firebase or equivalent).
+    \item Browseable job feed.
+    \item Job detail view.
+    \item Featured job flagging and prioritization.
+    \item Web scraper for at least 2 sources:
+    \begin{itemize}
+        \item GitHub ``Summer 20XX Internships'' repo
+        \item \href{https://github.com/SimplifyJobs/Summer2026-Internships}{Simplify Job Board}
+        \item One partner or public career page
+    \end{itemize}
+    \item Expiry handling (auto-remove past deadlines, could be moved to enhancements).
+    \item Basic filters: role type, company, location (regex support as an enhancement).
+    \item Keyword search.
+    \item Admin dashboard to feature/unfeature jobs.
+\end{itemize}
+
+\subsection{P1 (Important, Next Phase)}
+\begin{itemize}
+    \item Tagging (tech stack, year level, deadline).
+    \item Saved jobs.
+    \item Broken link detection.
+    \item Dedupe across multiple sources.
+\end{itemize}
+
+\subsection{P2 (Future)}
+\begin{itemize}
+    \item UTORid SSO login.
+    \item Internal CSSU application handling (e.g., GenCouncil).
+    \item Email/Discord job alerts.
+\end{itemize}
+
+\section{Non-Functional Requirements}
+
+\begin{itemize}
+    \item \textbf{Performance:}
+    \begin{itemize}
+        \item p95 API response $<$ 300ms for job list queries.
+    \end{itemize}
+    \item \textbf{Scalability:}
+    \begin{itemize}
+        \item Handle $\geq$500 concurrent users without degradation.
+    \end{itemize}
+    \item \textbf{Security:}
+    \begin{itemize}
+        \item Role-based access control (student/admin).
+        \item OWASP Top 10 mitigation.
+    \end{itemize}
+    \item \textbf{Privacy:}
+    \begin{itemize}
+        \item Minimal data collection (email, name for login only).
+    \end{itemize}
+    \item \textbf{Maintainability:}
+    \begin{itemize}
+        \item Code linting, unit tests, clean commit and branch names, CI/CD pipelines
+        \item \textbf{NOTE: conventional commit format required!} \\ \texttt{feat(auth): add Firebase integration} \\ \texttt{docs(api): update endpoint documentation} \\ \texttt{chore(deps): update React version} \\ etc.
+    \end{itemize}
+    \item \textbf{Accessibility:}
+    \begin{itemize}
+        \item WCAG 2.1 AA compliance for UI.
+    \end{itemize}
+\end{itemize}
+
+\section{System Architecture}
+
+\begin{verbatim}
+[Browser SPA] -- HTTPS --> [Backend API] -- SQL/NoSQL --> [Database]
+                                  ↑
+                          [Scraper Workers]
+\end{verbatim}
+
+\textbf{Components:}
+\begin{itemize}
+    \item \textbf{Frontend:} React + TailwindCSS SPA (hosted on Vercel for MVP).
+    \item \textbf{Backend API:}
+    \begin{itemize}
+        \item Option A (preferred): Python (FastAPI/Flask)
+        \item Option B: Node.js (Express/NestJS)
+    \end{itemize}
+    \item \textbf{Database:} PostgreSQL (preferred) or MongoDB.
+    \item \textbf{Scraper Workers:} Python scripts using BeautifulSoup + Playwright/Selenium.
+    \item \textbf{Authentication:} Firebase Auth (CSSU-managed).
+    \item \textbf{Hosting:}
+    \begin{itemize}
+        \item MVP: Vercel (frontend) + Heroku/Render/Fly.io (backend) + Supabase managed DB.
+        \item Prod: UofT-hosted servers.
+    \end{itemize}
+\end{itemize}
+
+\section{Data Model (High Level)}
+
+\subsection{Job}
+\begin{lstlisting}[language=json]
+{
+  "id": "uuid",
+  "title": "Software Engineer Intern",
+  "company": "Dayforce",
+  "location": "Toronto, ON",
+  "description": "Full stack role...",
+  "apply_url": "https://...",
+  "source": "github_repo",
+  "tags": ["Python", "Backend", "Internship"],
+  "featured": true,
+  "posted_at": "2025-07-15",
+  "expires_at": "2025-08-31",
+  "status": "active" 
+}
+\end{lstlisting}
+
+\newpage
+
+\subsection{User}
+\begin{lstlisting}[language=json]
+{
+  "id": "uuid",
+  "name": "Jane Doe",
+  "email": "jane@utoronto.ca",
+  "role": "student" 
+}
+\end{lstlisting}
+
+\subsection{Source}
+\begin{lstlisting}[language=json]
+{
+  "id": "uuid",
+  "type": "github_list",
+  "config": {...},
+  "cadence_hours": 24
+}
+\end{lstlisting}
+
+\section{API Endpoints (High Level)}
+
+\begin{itemize}
+    \item \texttt{GET /jobs?filters...} $\rightarrow$ Paginated list of jobs.
+    \item \texttt{GET /jobs/\{id\}} $\rightarrow$ Job details.
+    \item \texttt{POST /admin/jobs/\{id\}/feature} $\rightarrow$ Toggle featured flag (admin only).
+    \item \texttt{POST /admin/sources} $\rightarrow$ Add/update scraper source config.
+    \item \texttt{GET /health} $\rightarrow$ Health check.
+\end{itemize}
+
+\section{Scraper Strategy}
+
+\begin{itemize}
+    \item Modular scraper classes implementing:
+\end{itemize}
+
+\begin{lstlisting}[language=python]
+class BaseScraper:
+    def fetch(self): ...
+    def parse(self, raw): ...
+    def normalize(self, parsed): ...
+\end{lstlisting}
+
+\begin{itemize}
+    \item Use Playwright for JS-heavy sites; BeautifulSoup for static HTML.
+    \item Compute stable job keys (\texttt{company + title + location + apply\_url}) for deduplication.
+    \item Expire jobs by:
+    \begin{itemize}
+        \item Explicit deadline date.
+        \item Source no longer listing the job.
+    \end{itemize}
+\end{itemize}
+
+\section{Security \& Access Control}
+
+\begin{itemize}
+    \item \textbf{Roles:}
+    \begin{itemize}
+        \item Student: view/search/filter jobs.
+        \item Admin: manage featured jobs, scraper configs.
+    \end{itemize}
+    \item JWT-based session tokens from Firebase Auth.
+    \item All API requests require authentication.
+\end{itemize}
+
+\section{Risks \& Mitigation}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{5cm}|p{2cm}|p{6cm}|}
+\hline
+\textbf{Risk} & \textbf{Impact} & \textbf{Mitigation} \\
+\hline
+Source HTML changes break scrapers & High & Monitor scraper logs; design scrapers with configs over hardcoded selectors. \\
+\hline
+Partner expectations on featured jobs & Medium & Formalize feature ranking rules in doc. \\
+\hline
+Vendor lock-in (Firebase/Vercel) & Low & Abstract auth layer; plan for UofT infra migration. \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Milestones \& Timeline}
+
+\subsection{Sprint 0 (Setup -- 1 week)}
+\begin{itemize}
+    \item Repos, CI/CD, Firebase, DB setup.
+    \item UX wireframes for feed, job detail, admin.
+\end{itemize}
+
+\subsection{Sprint 1 (2 weeks)}
+\begin{itemize}
+    \item \texttt{GET /jobs}, \texttt{GET /jobs/\{id\}}, basic frontend feed.
+    \item Admin feature toggle.
+\end{itemize}
+
+\subsection{Sprint 2 (2 weeks)}
+\begin{itemize}
+    \item Scraper framework + 2 sources.
+    \item Expiry/dedupe logic.
+\end{itemize}
+
+\subsection{Sprint 3 (1 week)}
+\begin{itemize}
+    \item Filters, search, broken-link checker.
+    \item First partner-featured posting demo.
+\end{itemize}
+
+\section{Open Questions}
+
+\begin{itemize}
+    \item Which sources are must have for MVP?
+    \item Which featurs are must have for MVP?
+    \item Any UofT branding/accessibility requirements?
+    \item Legal review needed for scraping external sources?
+    \item Priority order for P1 features?
+    \item Any more items in mind for MVP/enhancements?
+\end{itemize}
+
+\section{Meeting Notes: 10 August 2025}
+\begin{itemize}
+    \item General notes:
+    \begin{itemize}
+        \item Domain already exists
+        \item CSSU will provide the hosting
+        \item We do have budget, but it's not a fixed one and we should try to keep it low
+    \end{itemize}
+    \item Tasks:
+    \begin{itemize}
+        \item Start hiring the team and finalize the tech stack by the end of next week
+        \item Open the Jira board and start creating issues for the team
+        \item Next meeting in 2 weeks to review progress
+    \end{itemize}
+\end{itemize}
+
+\begingroup
+\renewcommand{\section}[2]{}
+\begin{thebibliography}{10}
+
+\bigskip
+
+
+\end{thebibliography}
+\endgroup
+
+
+\end{document}
